@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cursor Vibe — Projects</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --panel: #1a222c;
+      --ink: #e8eef4;
+      --muted: #8b9aab;
+      --accent: #5ec8a7;
+      --line: #2a3542;
+      --font: "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: var(--font);
+      background:
+        radial-gradient(ellipse at top left, rgba(94, 200, 167, 0.12), transparent 45%),
+        radial-gradient(ellipse at bottom right, rgba(110, 150, 220, 0.1), transparent 40%),
+        var(--bg);
+      color: var(--ink);
+      padding: 4rem 1.5rem;
+    }
+    main { max-width: 720px; margin: 0 auto; }
+    h1 {
+      font-size: clamp(1.8rem, 4vw, 2.4rem);
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+    p.lede { color: var(--muted); margin-bottom: 2.5rem; }
+    ul { list-style: none; display: grid; gap: 0.85rem; }
+    a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.1rem 1.25rem;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: inherit;
+      text-decoration: none;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    a:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .name { font-weight: 600; }
+    .path { color: var(--muted); font-size: 0.85rem; font-family: ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Cursor Vibe</h1>
+    <p class="lede">Local project hub</p>
+    <ul>
+      <li>
+        <a href="Boutique/">
+          <span class="name">TheLittleBoutique</span>
+          <span class="path">Boutique/</span>
+        </a>
+      </li>
+      <li>
+        <a href="designrate.html">
+          <span class="name">DesignRate</span>
+          <span class="path">designrate.html</span>
+        </a>
+      </li>
+      <li>
+        <a href="portfolio.html">
+          <span class="name">Portfolio</span>
+          <span class="path">portfolio.html</span>
+        </a>
+      </li>
+      <li>
+        <a href="store.html">
+          <span class="name">Store</span>
+          <span class="path">store.html</span>
+        </a>
+      </li>
+    </ul>
+  </main>
+</body>
+</html>

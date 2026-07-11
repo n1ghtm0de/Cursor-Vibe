@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ONYX — Print Software Products</title>
+  <script>(function(){var t=localStorage.getItem('onyx-theme')||'light';document.documentElement.setAttribute('data-theme',t);})();</script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy:       #0d1f3c;
+      --blue:       #2563eb;
+      --blue-h:     #1d4ed8;
+      --blue-lt:    #eff6ff;
+      --blue-bd:    #bfdbfe;
+      --bg:         #f8fafc;
+      --surface:    #ffffff;
+      --surface2:   #f1f5f9;
+      --border:     #e2e8f0;
+      --border2:    #cbd5e1;
+      --text:       #0f172a;
+      --muted:      #64748b;
+      --muted2:     #94a3b8;
+      --r:          12px;
+      --r-lg:       16px;
+      --r-xl:       20px;
+      --sh-sm:      0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+      --sh-md:      0 4px 16px rgba(0,0,0,.09),0 2px 4px rgba(0,0,0,.05);
+      --info-blue-bg:   #eff6ff;  --info-blue-bd:   #bfdbfe;
+      --info-violet-bg: #f5f3ff;  --info-violet-bd: #ddd6fe;
+      --info-green-bg:  #ecfdf5;  --info-green-bd:  #a7f3d0;
+    }
+    [data-theme="dark"] {
+      --bg:         #0f172a;
+      --surface:    #1e293b;
+      --surface2:   #273549;
+      --border:     #334155;
+      --border2:    #475569;
+      --text:       #f1f5f9;
+      --muted:      #94a3b8;
+      --muted2:     #64748b;
+      --blue-lt:    rgba(37,99,235,.18);
+      --blue-bd:    rgba(37,99,235,.4);
+      --sh-sm:      0 1px 3px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.25);
+      --sh-md:      0 4px 16px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.3);
+      --info-blue-bg:   rgba(37,99,235,.12);   --info-blue-bd:   rgba(37,99,235,.3);
+      --info-violet-bg: rgba(109,40,217,.12);  --info-violet-bd: rgba(109,40,217,.3);
+      --info-green-bg:  rgba(5,150,105,.12);   --info-green-bd:  rgba(5,150,105,.3);
+    }
+    html { scroll-behavior: smooth; }
+    body { background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,-apple-system,sans-serif; font-size:15px; line-height:1.6; min-height:100vh; transition:background .25s,color .25s; }
+    a { text-decoration:none; color:inherit; }
+    button { font-family:inherit; }
+    ::-webkit-scrollbar { width:4px; }
+    ::-webkit-scrollbar-track { background:var(--bg); }
+    ::-webkit-scrollbar-thumb { background:var(--border2); border-radius:4px; }
+
+    /* NAV */
+    .nav { position:sticky; top:0; z-index:100; background:var(--navy); box-shadow:0 2px 10px rgba(0,0,0,.25); }
+    .nav-inner { max-width:1440px; margin:0 auto; padding:0 24px; height:64px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .nav-left  { display:flex; align-items:center; gap:32px; }
+    .logo      { display:flex; align-items:center; gap:10px; }
+    .logo-mark { width:32px; height:32px; background:linear-gradient(135deg,#3b82f6,#1d4ed8); border-radius:8px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:14px; }
+    .logo-text { color:#fff; font-weight:900; font-size:20px; letter-spacing:-.04em; }
+    .nav-links { display:flex; align-items:center; gap:20px; list-style:none; }
+    .nav-links a { color:#94a3b8; font-size:14px; transition:color .15s; }
+    .nav-links a:hover { color:#fff; }
+    .nav-right { display:flex; align-items:center; gap:6px; }
+    .nav-icon  { background:transparent; border:none; cursor:pointer; color:#94a3b8; padding:8px; border-radius:8px; display:flex; align-items:center; transition:all .15s; }
+    .nav-icon:hover { color:#fff; background:rgba(255,255,255,.1); }
+    .nav-acct  { display:flex; align-items:center; gap:6px; background:var(--blue); color:#fff; font-size:13px; font-weight:600; padding:8px 16px; border-radius:8px; border:none; cursor:pointer; transition:background .15s; }
+    .nav-acct:hover { background:var(--blue-h); }
+
+    /* LAYOUT */
+    .page  { max-width:1440px; margin:0 auto; padding:32px 24px 64px; }
+    .grid  { display:grid; grid-template-columns:220px 1fr 280px; gap:24px; align-items:start; }
+
+    /* SIDEBAR */
+    .sidebar { position:sticky; top:80px; }
+    .sb-card { background:var(--surface); border-radius:var(--r-lg); padding:16px; box-shadow:var(--sh-sm); border:1px solid var(--border); margin-bottom:16px; }
+    .sb-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--muted2); margin-bottom:10px; }
+    .cat-btn  { display:block; width:100%; text-align:left; padding:9px 12px; border-radius:8px; border:1px solid transparent; font-size:13.5px; font-weight:500; cursor:pointer; transition:all .14s; background:transparent; color:var(--muted); margin-bottom:2px; }
+    .cat-btn:hover  { background:var(--surface2); color:var(--text); }
+    .cat-btn.active { background:var(--blue-lt); color:var(--blue); border-color:var(--blue-bd); }
+    .help-card { background:linear-gradient(135deg,#eff6ff,#eef2ff); border:1px solid var(--blue-bd); border-radius:var(--r-lg); padding:20px; }
+    .help-icon { width:40px; height:40px; background:var(--blue); border-radius:10px; display:flex; align-items:center; justify-content:center; margin-bottom:12px; color:#fff; }
+    .help-title { font-size:13px; font-weight:700; color:var(--text); margin-bottom:6px; line-height:1.4; }
+    .help-desc  { font-size:12px; color:var(--muted); margin-bottom:14px; line-height:1.5; }
+    .help-btn   { width:100%; background:var(--blue); color:#fff; font-size:13px; font-weight:600; padding:8px 16px; border-radius:8px; border:none; cursor:pointer; transition:background .15s; }
+    .help-btn:hover { background:var(--blue-h); }
+
+    /* MAIN */
+    .hero    { margin-bottom:24px; }
+    .hero h1 { font-size:28px; font-weight:900; letter-spacing:-.03em; margin-bottom:6px; }
+    .hero p  { font-size:15px; color:var(--muted); max-width:560px; }
+
+    /* MOBILE CATS */
+    .mob-cats { display:none; overflow-x:auto; gap:8px; padding-bottom:8px; margin-bottom:20px; scrollbar-width:none; }
+    .mob-cats::-webkit-scrollbar { display:none; }
+    .mob-pill { flex-shrink:0; padding:6px 14px; border-radius:99px; border:1px solid var(--border); font-size:12px; font-weight:600; cursor:pointer; background:var(--surface); color:var(--muted); transition:all .15s; white-space:nowrap; }
+    .mob-pill.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+    .mob-pill:hover:not(.active) { border-color:var(--blue-bd); color:var(--blue); }
+
+    /* FILTER BAR */
+    .filter-bar  { display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+    .search-wrap { position:relative; flex:1; min-width:200px; }
+    .search-ico  { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted2); pointer-events:none; display:flex; align-items:center; }
+    .search-inp  { width:100%; padding:10px 14px 10px 38px; background:var(--surface); border:1px solid var(--border); border-radius:var(--r); font-size:14px; color:var(--text); outline:none; transition:all .15s; box-shadow:var(--sh-sm); }
+    .search-inp::placeholder { color:var(--muted2); }
+    .search-inp:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+    .sel-wrap { position:relative; }
+    .sel-inp  { appearance:none; background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:10px 36px 10px 14px; font-size:13.5px; color:var(--muted); outline:none; cursor:pointer; box-shadow:var(--sh-sm); }
+    .sel-ico  { position:absolute; right:10px; top:50%; transform:translateY(-50%); pointer-events:none; color:var(--muted2); }
+    .prod-count { font-size:12px; color:var(--muted2); font-weight:500; margin-bottom:18px; }
+
+    /* PRODUCT CARDS */
+    .prods-wrap { display:flex; flex-direction:column; gap:20px; }
+    .prods-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+
+    .card-feat {
+      background:var(--surface); border-radius:var(--r-xl); box-shadow:var(--sh-md);
+      border:2px solid var(--blue); position:relative; overflow:hidden;
+    }
+    .card-feat-body { padding:24px; }
+    .feat-badge { position:absolute; top:20px; right:20px; background:var(--blue); color:#fff; font-size:11px; font-weight:700; padding:5px 12px; border-radius:99px; }
+
+    .card {
+      background:var(--surface); border-radius:var(--r-lg); box-shadow:var(--sh-sm);
+      border:1px solid var(--border); display:flex; flex-direction:column;
+      transition:all .2s;
+    }
+    .card:hover { border-color:var(--blue-bd); box-shadow:var(--sh-md); transform:translateY(-2px); }
+    .card-body   { padding:18px; flex:1; }
+    .card-footer { padding:0 18px 18px; display:flex; gap:8px; }
+
+    .cat-badge { display:inline-flex; font-size:11px; font-weight:600; padding:3px 8px; border-radius:6px; border:1px solid; margin-bottom:14px; }
+    .cb-rip      { color:#1d4ed8; background:#eff6ff; border-color:#bfdbfe; }
+    .cb-workflow { color:#6d28d9; background:#f5f3ff; border-color:#ddd6fe; }
+    .cb-support  { color:#065f46; background:#ecfdf5; border-color:#a7f3d0; }
+    .cb-addon    { color:#92400e; background:#fffbeb; border-color:#fde68a; }
+
+    .card-hd { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+    .lmark   { border-radius:12px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:900; flex-shrink:0; }
+    .lmark-lg { width:60px; height:60px; font-size:20px; border-radius:16px; }
+    .lmark-md { width:44px; height:44px; font-size:14px; }
+    .card-name    { font-weight:900; letter-spacing:-.03em; color:var(--text); }
+    .card-name-lg { font-size:22px; }
+    .card-name-sm { font-size:16px; }
+    .card-tag     { font-size:13px; color:var(--muted); line-height:1.5; margin-top:3px; }
+    .card-tag-sm  { font-size:12px; }
+
+    .feat-grid   { display:grid; gap:8px; margin-bottom:16px; }
+    .feat-grid-4 { grid-template-columns:1fr 1fr 1fr 1fr; }
+    .feat-grid-2 { grid-template-columns:1fr 1fr; }
+    .feat-chip   { display:flex; align-items:center; gap:6px; background:var(--surface2); border-radius:8px; padding:7px 10px; }
+    .feat-icon   { flex-shrink:0; display:flex; align-items:center; }
+    .feat-lbl    { font-size:11.5px; color:var(--muted); font-weight:500; line-height:1.3; }
+
+    .printers { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .pr-lbl   { font-size:11px; color:var(--muted2); display:flex; align-items:center; gap:4px; }
+    .pr-tag   { font-size:11px; background:var(--surface2); color:var(--muted); padding:2px 7px; border-radius:4px; font-weight:500; }
+
+    .actions-lg { display:flex; align-items:center; gap:10px; margin-top:20px; }
+
+    .btn-primary { display:inline-flex; align-items:center; gap:6px; background:var(--blue); color:#fff; font-size:14px; font-weight:600; padding:10px 20px; border-radius:var(--r); border:none; cursor:pointer; transition:opacity .15s; }
+    .btn-primary:hover { opacity:.88; }
+    .btn-primary-sm    { font-size:13px; padding:8px 14px; border-radius:10px; flex:1; background:#0f172a; }
+    .btn-primary-sm:hover { opacity:.88; }
+    .btn-sec    { display:inline-flex; align-items:center; justify-content:center; gap:6px; background:var(--surface2); color:var(--text); font-size:13px; font-weight:600; padding:9px 16px; border-radius:10px; border:1px solid var(--border); cursor:pointer; transition:background .15s; }
+    .btn-sec:hover { background:var(--border); }
+
+    .cmp-btn { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; padding:8px 14px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--muted); cursor:pointer; transition:all .15s; white-space:nowrap; }
+    .cmp-btn:hover:not(:disabled)  { border-color:var(--border2); }
+    .cmp-btn.on  { background:var(--blue-lt); color:var(--blue); border-color:var(--blue-bd); }
+    .cmp-btn:disabled { opacity:.35; cursor:not-allowed; }
+    .chk  { width:15px; height:15px; border-radius:4px; border:2px solid var(--border2); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; transition:all .15s; }
+    .cmp-btn.on .chk { background:var(--blue); border-color:var(--blue); }
+
+    /* EMPTY */
+    .empty { text-align:center; padding:60px 20px; }
+    .empty-ico { width:64px; height:64px; background:var(--surface2); border-radius:20px; display:flex; align-items:center; justify-content:center; margin:0 auto 16px; color:var(--muted2); }
+    .empty h3  { font-size:16px; font-weight:700; margin-bottom:6px; }
+    .empty p   { font-size:14px; color:var(--muted); margin-bottom:16px; }
+    .empty a   { font-size:14px; color:var(--blue); font-weight:600; cursor:pointer; }
+
+    /* COMPARE PANEL */
+    .cp-wrap { position:sticky; top:80px; }
+    .cp-card { background:var(--surface); border-radius:var(--r-lg); border:1px solid var(--border); box-shadow:var(--sh-sm); overflow:hidden; }
+    .cp-hdr  { padding:16px 20px; border-bottom:1px solid var(--border); }
+    .cp-hdr h3 { font-size:14px; font-weight:700; }
+    .cp-hdr p  { font-size:12px; color:var(--muted2); margin-top:2px; }
+    .cp-empty  { padding:40px 20px; text-align:center; }
+    .cp-empty-ico { width:48px; height:48px; background:var(--surface2); border-radius:14px; display:flex; align-items:center; justify-content:center; margin:0 auto 12px; color:var(--muted2); }
+    .cp-empty p { font-size:13px; color:var(--muted); line-height:1.5; }
+    .cp-pills   { padding:12px; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; gap:6px; }
+    .cp-pill    { display:flex; align-items:center; gap:5px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:5px 8px; }
+    .cp-dot     { width:14px; height:14px; border-radius:3px; display:flex; align-items:center; justify-content:center; font-size:7px; font-weight:900; color:#fff; }
+    .cp-pname   { font-size:11px; font-weight:600; }
+    .cp-rm      { background:none; border:none; cursor:pointer; color:var(--muted2); display:flex; align-items:center; padding:0; margin-left:2px; }
+    .cp-rm:hover { color:var(--text); }
+    .cp-tbl-wrap { overflow-y:auto; max-height:420px; }
+    .cp-tbl  { width:100%; border-collapse:collapse; font-size:11px; }
+    .cp-tbl thead th { padding:8px 6px; font-weight:700; font-size:10px; position:sticky; top:0; background:var(--surface); border-bottom:1px solid var(--border); text-align:center; }
+    .cp-tbl thead th:first-child { text-align:left; padding-left:16px; color:var(--muted2); font-weight:500; }
+    .cp-tbl td { padding:7px 6px; text-align:center; vertical-align:middle; }
+    .cp-tbl td:first-child { text-align:left; padding-left:16px; color:var(--muted); }
+    .cp-tbl tr:nth-child(even) td { background:rgba(248,250,252,.7); }
+    .chk-circle  { width:16px; height:16px; background:#d1fae5; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:#059669; }
+    .bf-text { font-size:10px; font-weight:600; color:var(--text); }
+    .cp-ftr  { padding:14px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px; }
+
+    /* BOTTOM STRIP */
+    .strip { margin-top:40px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+    .info-card { border-radius:var(--r-lg); padding:20px; border:1px solid; display:flex; flex-direction:column; }
+    .info-ico  { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; margin-bottom:12px; color:#fff; }
+    .info-title { font-size:13px; font-weight:700; color:var(--text); margin-bottom:5px; }
+    .info-desc  { font-size:12px; color:var(--muted); line-height:1.5; margin-bottom:14px; flex:1; }
+    .info-btn   { display:inline-block; font-size:12px; font-weight:700; padding:7px 14px; border-radius:8px; border:none; cursor:pointer; color:#fff; transition:opacity .15s; }
+    .info-btn:hover { opacity:.88; }
+
+    /* MOBILE FLOAT */
+    .mob-float { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; border-radius:20px; padding:11px 20px; display:none; align-items:center; gap:10px; box-shadow:0 8px 32px rgba(0,0,0,.3); z-index:200; white-space:nowrap; }
+    .mob-float.show { display:flex; }
+    .mob-dots { display:flex; }
+    .mob-dot  { width:22px; height:22px; border-radius:50%; border:2px solid #0f172a; font-size:7px; font-weight:900; display:flex; align-items:center; justify-content:center; color:#fff; margin-right:-6px; }
+    .mob-txt  { font-size:13px; font-weight:600; margin-left:10px; }
+    .mob-cta  { background:var(--blue); color:#fff; font-size:12px; font-weight:700; padding:6px 14px; border-radius:8px; border:none; cursor:pointer; }
+
+    /* RESPONSIVE */
+    @media (max-width:1200px) {
+      /* Drop left sidebar, keep comparison panel on the right */
+      .grid { grid-template-columns:1fr 272px; }
+      .sidebar { display:none; }
+      .mob-cats { display:flex; }
+    }
+    @media (max-width:900px) {
+      /* Drop comparison panel too, go single column */
+      .grid { grid-template-columns:1fr; }
+      .cp-wrap { display:none; }
+    }
+    @media (max-width:768px) {
+      .prods-grid { grid-template-columns:1fr; }
+      .feat-grid-4 { grid-template-columns:1fr 1fr; }
+      .strip { grid-template-columns:1fr; }
+      .nav-links { display:none; }
+    }
+    @media (max-width:480px) {
+      .page { padding:16px 16px 64px; }
+      .filter-bar { flex-direction:column; }
+      .hero h1 { font-size:24px; }
+    }
+
+    /* DARK MODE overrides */
+    [data-theme="dark"] .help-card { background:linear-gradient(135deg,rgba(37,99,235,.14),rgba(79,70,229,.1)); border-color:rgba(37,99,235,.3); }
+    [data-theme="dark"] .help-title { color:var(--text); }
+    [data-theme="dark"] .cb-rip      { color:#60a5fa; background:rgba(37,99,235,.15);  border-color:rgba(37,99,235,.3); }
+    [data-theme="dark"] .cb-workflow { color:#a78bfa; background:rgba(109,40,217,.15); border-color:rgba(109,40,217,.3); }
+    [data-theme="dark"] .cb-support  { color:#34d399; background:rgba(5,150,105,.15);  border-color:rgba(5,150,105,.3); }
+    [data-theme="dark"] .cb-addon    { color:#fbbf24; background:rgba(146,64,14,.2);   border-color:rgba(251,191,36,.3); }
+    [data-theme="dark"] .cp-tbl tr:nth-child(even) td { background:rgba(255,255,255,.03); }
+    [data-theme="dark"] .chk-circle  { background:rgba(5,150,105,.2); }
+    [data-theme="dark"] .btn-primary-sm { background:#334155; color:var(--text); }
+    [data-theme="dark"] .btn-primary-sm:hover { background:#475569; opacity:1; }
+    [data-theme="dark"] .btn-sec { background:var(--surface2); border-color:var(--border); }
+    [data-theme="dark"] .btn-sec:hover { background:var(--border); }
+
+    /* Theme toggle button */
+    .theme-btn { background:transparent; border:1px solid rgba(255,255,255,.15); cursor:pointer; color:#94a3b8; padding:7px; border-radius:8px; display:flex; align-items:center; transition:all .15s; }
+    .theme-btn:hover { color:#fff; background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.25); }
+    .theme-btn svg { display:block; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-left">
+      <a href="#" class="logo">
+        <div class="logo-mark">O</div>
+        <span class="logo-text">ONYX</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#">Products</a></li>
+        <li><a href="#">Solutions</a></li>
+        <li><a href="#">Resources</a></li>
+        <li><a href="#">Support</a></li>
+        <li><a href="#">About</a></li>
+      </ul>
+    </div>
+    <div class="nav-right">
+      <button class="nav-icon" aria-label="Search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      </button>
+      <button class="nav-icon" aria-label="Cart">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      </button>
+      <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme">
+        <!-- moon: shown in light mode -->
+        <svg id="ic-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <!-- sun: shown in dark mode -->
+        <svg id="ic-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+      <button class="nav-acct">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        My Account
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE -->
+<div class="page">
+  <div class="grid">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sb-card">
+        <div class="sb-label">Browse Products</div>
+        <div id="sb-cats"></div>
+      </div>
+      <div class="help-card">
+        <div class="help-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+        </div>
+        <div class="help-title">Not sure which product is right for you?</div>
+        <div class="help-desc">Our specialists will match you to the perfect solution for your workflow.</div>
+        <button class="help-btn">Talk to an Expert</button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main>
+      <div class="hero">
+        <h1>Find the right ONYX product</h1>
+        <p>Scalable software solutions built to power and automate every step of your print workflow.</p>
+      </div>
+
+      <div class="mob-cats" id="mob-cats"></div>
+
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <div class="search-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          </div>
+          <input type="text" id="search" class="search-inp" placeholder="Search products…" />
+        </div>
+        <div class="sel-wrap">
+          <select id="biz" class="sel-inp">
+            <option value="">Filter by Business Size</option>
+            <option value="small">Small Studio (1–5 printers)</option>
+            <option value="medium">Mid-size Shop (5–20 printers)</option>
+            <option value="large">Large Production (20+)</option>
+            <option value="enterprise">Enterprise</option>
+          </select>
+          <div class="sel-ico">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="prod-count" id="prod-count"></div>
+      <div id="prods"></div>
+
+      <!-- BOTTOM STRIP -->
+      <div class="strip">
+        <div class="info-card" style="background:var(--info-blue-bg);border-color:var(--info-blue-bd)"
+          <div class="info-ico" style="background:#2563eb">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div class="info-title">Need help choosing?</div>
+          <div class="info-desc">Talk to a specialist who understands your workflow and recommends the right fit.</div>
+          <button class="info-btn" style="background:#2563eb">Get Advice</button>
+        </div>
+        <div class="info-card" style="background:var(--info-violet-bg);border-color:var(--info-violet-bd)"
+          <div class="info-ico" style="background:#7c3aed">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          </div>
+          <div class="info-title">Volume licensing available</div>
+          <div class="info-desc">Flexible pricing for dealers, resellers, and enterprise print operations.</div>
+          <button class="info-btn" style="background:#7c3aed">Learn More</button>
+        </div>
+        <div class="info-card" style="background:var(--info-green-bg);border-color:var(--info-green-bd)"
+          <div class="info-ico" style="background:#059669">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          </div>
+          <div class="info-title">Existing customer?</div>
+          <div class="info-desc">Upgrade your licence or manage your active subscriptions and support contracts.</div>
+          <button class="info-btn" style="background:#059669">My Licences</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- COMPARISON PANEL -->
+    <aside class="cp-wrap">
+      <div class="cp-card">
+        <div class="cp-hdr">
+          <h3>Compare Products</h3>
+          <p>Select up to 3 products to compare</p>
+        </div>
+        <div id="cp-body"></div>
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<!-- MOBILE FLOAT -->
+<div class="mob-float" id="mob-float">
+  <div class="mob-dots" id="mob-dots"></div>
+  <span class="mob-txt" id="mob-txt"></span>
+  <button class="mob-cta">View Comparison</button>
+</div>
+
+<script>
+/* ── SVG snippets ── */
+const IC = {
+  check:   `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  minus:   `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  x:       `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  layers:  `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+  arrow:   `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`,
+  print:   `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`,
+  zap:     `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+  layers2: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+  cog:     `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`,
+  globe:   `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+  folder:  `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
+  printer2:`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`,
+  book:    `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+  dollar:  `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+  users:   `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+};
+
+const ICON_MAP = { zap:'zap', layers:'layers2', settings:'cog', globe:'globe', folder:'folder', printer:'printer2', book:'book', dollar:'dollar', users:'users' };
+
+/* ── Data ── */
+const CATS = ['All Products','RIP Software','Workflow Tools','Support & Services','Add-ons & Extensions'];
+
+const FEATURES = ['Adobe PDF Print Engine','Multiple RIP Engines','AI Nesting','Workflow Automation','Hot Folders','Job Cost Estimation','Web-Based Management','Priority Support','Software Updates','Training & Resources','Best For'];
+
+const PRODUCTS = [
+  { id:'thrive',    name:'ONYX Thrive',    init:'TH', color:'#2563eb', catCls:'cb-rip',
+    category:'RIP Software',         featured:true,
+    tagline:'Enterprise-grade RIP for high-volume production print environments',
+    feats:[{i:'zap',l:'Adobe PDF Print Engine'},{i:'layers',l:'Multi-Queue Processing'},{i:'settings',l:'AI Nesting & Ganging'},{i:'globe',l:'Web-Based Management'}],
+    printers:['Epson','Canon','HP','Roland','Mimaki','Mutoh'],
+    cmp:{'Adobe PDF Print Engine':1,'Multiple RIP Engines':1,'AI Nesting':1,'Workflow Automation':1,'Hot Folders':1,'Job Cost Estimation':1,'Web-Based Management':1,'Priority Support':1,'Software Updates':1,'Training & Resources':1,'Best For':'Large Production'} },
+
+  { id:'go',        name:'ONYX Go',        init:'GO', color:'#0ea5e9', catCls:'cb-rip',
+    category:'RIP Software',         featured:false,
+    tagline:'Streamlined RIP software for small-format and entry-level print shops',
+    feats:[{i:'zap',l:'Essential RIP Engine'},{i:'folder',l:'Hot Folder Support'},{i:'printer',l:'Plug & Print Setup'},{i:'book',l:'Tutorial Library'}],
+    printers:['Epson','Canon','HP'],
+    cmp:{'Adobe PDF Print Engine':0,'Multiple RIP Engines':0,'AI Nesting':0,'Workflow Automation':0,'Hot Folders':1,'Job Cost Estimation':0,'Web-Based Management':0,'Priority Support':0,'Software Updates':1,'Training & Resources':1,'Best For':'Small Studios'} },
+
+  { id:'hub',       name:'ONYX Hub',       init:'HB', color:'#7c3aed', catCls:'cb-workflow',
+    category:'Workflow Tools',        featured:false,
+    tagline:'Centralised workflow control for multi-printer production environments',
+    feats:[{i:'layers',l:'Multi-Printer Control'},{i:'settings',l:'Job Routing & Queues'},{i:'globe',l:'Web Dashboard'},{i:'users',l:'Team Collaboration'}],
+    printers:['Epson','Canon','HP','Roland','Mimaki'],
+    cmp:{'Adobe PDF Print Engine':0,'Multiple RIP Engines':0,'AI Nesting':0,'Workflow Automation':1,'Hot Folders':1,'Job Cost Estimation':1,'Web-Based Management':1,'Priority Support':1,'Software Updates':1,'Training & Resources':1,'Best For':'Multi-Printer Shops'} },
+
+  { id:'trufit',    name:'ONYX TruFit',    init:'TF', color:'#059669', catCls:'cb-addon',
+    category:'Add-ons & Extensions',  featured:false,
+    tagline:'AI-powered nesting and layout optimisation for wide-format substrates',
+    feats:[{i:'settings',l:'AI-Powered Nesting'},{i:'dollar',l:'Material Cost Savings'},{i:'layers',l:'Smart Tiling Engine'},{i:'zap',l:'Batch Processing'}],
+    printers:['Roland','Mimaki','Mutoh','HP'],
+    cmp:{'Adobe PDF Print Engine':0,'Multiple RIP Engines':0,'AI Nesting':1,'Workflow Automation':1,'Hot Folders':1,'Job Cost Estimation':1,'Web-Based Management':0,'Priority Support':0,'Software Updates':1,'Training & Resources':1,'Best For':'Layout Optimisation'} },
+
+  { id:'advantage', name:'ONYX Advantage', init:'AD', color:'#dc2626', catCls:'cb-rip',
+    category:'RIP Software',         featured:false,
+    tagline:'Professional RIP with advanced colour management and job automation',
+    feats:[{i:'zap',l:'Adobe PDF Print Engine'},{i:'settings',l:'Workflow Automation'},{i:'dollar',l:'Job Cost Estimation'},{i:'folder',l:'Hot Folder Support'}],
+    printers:['Epson','Canon','HP','Roland'],
+    cmp:{'Adobe PDF Print Engine':1,'Multiple RIP Engines':0,'AI Nesting':0,'Workflow Automation':1,'Hot Folders':1,'Job Cost Estimation':1,'Web-Based Management':0,'Priority Support':0,'Software Updates':1,'Training & Resources':1,'Best For':'Mid-size Shops'} },
+];
+
+/* ── State ── */
+const S = { search:'', category:'All Products', compared:['thrive','go','advantage'] };
+
+/* ── Helpers ── */
+function featsHtml(feats, grid4) {
+  return `<div class="feat-grid ${grid4 ? 'feat-grid-4' : 'feat-grid-2'}">
+    ${feats.map(f => `<div class="feat-chip">
+      <span class="feat-icon" style="color:currentColor">${IC[ICON_MAP[f.i]] || ''}</span>
+      <span class="feat-lbl">${f.l}</span>
+    </div>`).join('')}
+  </div>`;
+}
+
+function printersHtml(arr, max) {
+  const shown = arr.slice(0, max), extra = arr.length - shown.length;
+  return `<div class="printers">
+    <span class="pr-lbl">${IC.print} Compatible:</span>
+    ${shown.map(p => `<span class="pr-tag">${p}</span>`).join('')}
+    ${extra > 0 ? `<span class="pr-lbl">+${extra}</span>` : ''}
+  </div>`;
+}
+
+function cmpBtnHtml(id) {
+  const on  = S.compared.includes(id);
+  const dis = S.compared.length >= 3 && !on;
+  return `<button class="cmp-btn${on?' on':''}" onclick="toggleCmp('${id}')"${dis?' disabled':''}>
+    <span class="chk">${on ? IC.check : ''}</span>Compare
+  </button>`;
+}
+
+function filtered() {
+  const q = S.search.toLowerCase();
+  return PRODUCTS.filter(p =>
+    (!q || p.name.toLowerCase().includes(q) || p.tagline.toLowerCase().includes(q)) &&
+    (S.category === 'All Products' || p.category === S.category)
+  );
+}
+
+/* ── Render products ── */
+function renderProds() {
+  const fp  = filtered();
+  const cnt = document.getElementById('prod-count');
+  let cl = S.category !== 'All Products' ? ` in ${S.category}` : '';
+  let ql = S.search ? ` matching "${S.search}"` : '';
+  cnt.textContent = `Showing ${fp.length} product${fp.length !== 1 ? 's' : ''}${cl}${ql}`;
+
+  const el = document.getElementById('prods');
+  if (!fp.length) {
+    el.innerHTML = `<div class="empty">
+      <div class="empty-ico">${IC.layers}</div>
+      <h3>No products found</h3>
+      <p>Try different keywords or clear your filters.</p>
+      <a onclick="clearF()">Clear all filters</a>
+    </div>`;
+    return;
+  }
+
+  const feat = fp.find(p => p.featured);
+  const rest = fp.filter(p => !p.featured);
+  let html = '<div class="prods-wrap">';
+
+  if (feat) {
+    html += `<div class="card-feat">
+      <span class="feat-badge">★ Most Popular</span>
+      <div class="card-feat-body">
+        <span class="cat-badge ${feat.catCls}">${feat.category}</span>
+        <div class="card-hd">
+          <div class="lmark lmark-lg" style="background:${feat.color}">${feat.init}</div>
+          <div>
+            <div class="card-name card-name-lg">${feat.name}</div>
+            <div class="card-tag">${feat.tagline}</div>
+          </div>
+        </div>
+        ${featsHtml(feat.feats, true)}
+        ${printersHtml(feat.printers, 6)}
+        <div class="actions-lg">
+          <button class="btn-primary" style="background:${feat.color};flex:1;justify-content:center" onmouseover="this.style.opacity='.86'" onmouseout="this.style.opacity='1'">
+            Learn More ${IC.arrow}
+          </button>
+          ${cmpBtnHtml(feat.id)}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  if (rest.length) {
+    html += `<div class="prods-grid">${rest.map(p => `
+      <div class="card">
+        <div class="card-body">
+          <span class="cat-badge ${p.catCls}">${p.category}</span>
+          <div class="card-hd">
+            <div class="lmark lmark-md" style="background:${p.color}">${p.init}</div>
+            <div>
+              <div class="card-name card-name-sm">${p.name}</div>
+              <div class="card-tag card-tag-sm">${p.tagline}</div>
+            </div>
+          </div>
+          ${featsHtml(p.feats, false)}
+          ${printersHtml(p.printers, 4)}
+        </div>
+        <div class="card-footer">
+          <button class="btn-primary btn-primary-sm">Learn More</button>
+          ${cmpBtnHtml(p.id)}
+        </div>
+      </div>`).join('')}</div>`;
+  }
+
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+/* ── Render comparison panel ── */
+function renderCP() {
+  const sel = PRODUCTS.filter(p => S.compared.includes(p.id));
+  const el  = document.getElementById('cp-body');
+
+  if (!sel.length) {
+    el.innerHTML = `<div class="cp-empty">
+      <div class="cp-empty-ico">${IC.layers}</div>
+      <p>Click <strong>Compare</strong> on any product card to start comparing</p>
+    </div>`;
+    return;
+  }
+
+  const pills = sel.map(p => `<div class="cp-pill">
+    <div class="cp-dot" style="background:${p.color}">${p.init[0]}</div>
+    <span class="cp-pname">${p.name.replace('ONYX ','')}</span>
+    <button class="cp-rm" onclick="rmCmp('${p.id}')">${IC.x}</button>
+  </div>`).join('');
+
+  const heads = sel.map(p => `<th style="color:${p.color}">${p.name.replace('ONYX ','')}</th>`).join('');
+
+  const rows = FEATURES.map((f, i) => {
+    const cells = sel.map(p => {
+      const v = p.cmp[f];
+      if (f === 'Best For') return `<td><span class="bf-text">${v||'—'}</span></td>`;
+      return v
+        ? `<td><span class="chk-circle">${IC.check}</span></td>`
+        : `<td style="color:#cbd5e1">${IC.minus}</td>`;
+    }).join('');
+    return `<tr><td>${f}</td>${cells}</tr>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="cp-pills">${pills}</div>
+    <div class="cp-tbl-wrap">
+      <table class="cp-tbl">
+        <thead><tr><th>Feature</th>${heads}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="cp-ftr">
+      <button class="btn-primary" style="justify-content:center">View Full Comparison</button>
+      <button class="btn-sec">Contact Sales</button>
+    </div>`;
+}
+
+/* ── Render sidebar & mobile cats ── */
+function renderCats() {
+  document.getElementById('sb-cats').innerHTML = CATS.map(c =>
+    `<button class="cat-btn${S.category===c?' active':''}" onclick="setCat('${c}')">${c}</button>`
+  ).join('');
+  document.getElementById('mob-cats').innerHTML = CATS.map(c =>
+    `<button class="mob-pill${S.category===c?' active':''}" onclick="setCat('${c}')">${c}</button>`
+  ).join('');
+}
+
+/* ── Render mobile float ── */
+function renderFloat() {
+  const sel = PRODUCTS.filter(p => S.compared.includes(p.id));
+  const el  = document.getElementById('mob-float');
+  if (!sel.length) { el.classList.remove('show'); return; }
+  el.classList.add('show');
+  document.getElementById('mob-dots').innerHTML = sel.map(p =>
+    `<div class="mob-dot" style="background:${p.color}">${p.init[0]}</div>`).join('');
+  document.getElementById('mob-txt').textContent = `${sel.length} selected`;
+}
+
+/* ── Full render ── */
+function render() { renderProds(); renderCP(); renderCats(); renderFloat(); }
+
+/* ── Actions ── */
+function toggleCmp(id) {
+  S.compared = S.compared.includes(id) ? S.compared.filter(x=>x!==id) : S.compared.length<3 ? [...S.compared,id] : S.compared;
+  render();
+}
+function rmCmp(id)  { S.compared = S.compared.filter(x=>x!==id); render(); }
+function setCat(c)  { S.category = c; render(); }
+function clearF()   { S.search=''; S.category='All Products'; document.getElementById('search').value=''; render(); }
+
+document.getElementById('search').addEventListener('input', function(){ S.search=this.value; render(); });
+
+/* ── Theme ── */
+function toggleTheme() {
+  const curr = document.documentElement.getAttribute('data-theme') || 'light';
+  const next = curr === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('onyx-theme', next);
+  syncThemeIcon(next);
+}
+function syncThemeIcon(theme) {
+  const moon = document.getElementById('ic-moon');
+  const sun  = document.getElementById('ic-sun');
+  if (!moon || !sun) return;
+  moon.style.display = theme === 'dark' ? 'none' : '';
+  sun.style.display  = theme === 'dark' ? ''     : 'none';
+}
+
+/* ── Boot ── */
+syncThemeIcon(document.documentElement.getAttribute('data-theme') || 'light');
+render();
+</script>
+</body>
+</html>
