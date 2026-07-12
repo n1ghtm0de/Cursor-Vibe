@@ -77,8 +77,32 @@ function setCategory(cat) {
 }
 
 chips.forEach(c => c.addEventListener('click', () => setCategory(c.dataset.cat)));
-catCards.forEach(c => c.addEventListener('click', () => setCategory(c.dataset.cat)));
+catCards.forEach(c => c.addEventListener('click', (e) => {
+  if (e.target.closest('.color-swatch, .size-btn')) return;
+  setCategory(c.dataset.cat);
+}));
 loadMoreBtn.addEventListener('click', () => { state.visible += 8; renderGrid(); });
+
+document.querySelectorAll('#new-arrivals .cat-label').forEach(label => {
+  label.addEventListener('click', (e) => {
+    const colorBtn = e.target.closest('.color-swatch');
+    const sizeBtn = e.target.closest('.size-btn');
+    if (colorBtn) {
+      e.stopPropagation();
+      label.querySelectorAll('.color-swatch').forEach(btn => {
+        btn.classList.toggle('active', btn === colorBtn);
+        btn.setAttribute('aria-pressed', btn === colorBtn ? 'true' : 'false');
+      });
+    }
+    if (sizeBtn) {
+      e.stopPropagation();
+      label.querySelectorAll('.size-btn').forEach(btn => {
+        btn.classList.toggle('active', btn === sizeBtn);
+        btn.setAttribute('aria-pressed', btn === sizeBtn ? 'true' : 'false');
+      });
+    }
+  });
+});
 
 grid.addEventListener('click', (e) => {
   const addBtn = e.target.closest('[data-add]');
@@ -262,6 +286,30 @@ document.getElementById('newsletterForm').addEventListener('submit', (e) => {
   showToast('You\'re on the list — welcome!');
   e.target.reset();
 });
+
+const brandTrack = document.getElementById('brandTrack');
+const brandPrev = document.getElementById('brandPrev');
+const brandNext = document.getElementById('brandNext');
+
+function updateBrandNav() {
+  if (!brandTrack) return;
+  const maxScroll = brandTrack.scrollWidth - brandTrack.clientWidth;
+  brandPrev.disabled = brandTrack.scrollLeft <= 4;
+  brandNext.disabled = brandTrack.scrollLeft >= maxScroll - 4;
+}
+
+function scrollBrands(direction) {
+  const amount = Math.max(brandTrack.clientWidth * 0.7, 200);
+  brandTrack.scrollBy({ left: direction * amount, behavior: 'smooth' });
+}
+
+if (brandTrack) {
+  brandPrev.addEventListener('click', () => scrollBrands(-1));
+  brandNext.addEventListener('click', () => scrollBrands(1));
+  brandTrack.addEventListener('scroll', updateBrandNav, { passive: true });
+  window.addEventListener('resize', updateBrandNav);
+  updateBrandNav();
+}
 
 renderGrid();
 renderCart();
