@@ -29,6 +29,12 @@ const chips = document.querySelectorAll('.chip');
 const catCards = document.querySelectorAll('.cat-card');
 const loadMoreBtn = document.getElementById('loadMoreBtn');
 
+const params = new URLSearchParams(window.location.search);
+const initialCat = params.get('cat');
+if (initialCat) {
+  state.cat = initialCat;
+  state.visible = 16;
+}
 function currency(n) { return '$' + n.toFixed(0); }
 function initial(name) { return name.trim().charAt(0).toUpperCase(); }
 
@@ -44,6 +50,7 @@ function filteredProducts() {
 }
 
 function renderGrid() {
+  if (!grid) return;
   const items = filteredProducts().slice(0, state.visible);
   grid.innerHTML = items.map(p => `
     <div class="product-card" data-id="${p.id}">
@@ -65,7 +72,9 @@ function renderGrid() {
       </div>
     </div>
   `).join('');
-  loadMoreBtn.style.display = state.visible >= filteredProducts().length ? 'none' : 'inline-flex';
+  if (loadMoreBtn) {
+    loadMoreBtn.style.display = state.visible >= filteredProducts().length ? 'none' : 'inline-flex';
+  }
 }
 
 function setCategory(cat) {
@@ -81,7 +90,9 @@ catCards.forEach(c => c.addEventListener('click', (e) => {
   if (e.target.closest('.color-swatch, .size-btn')) return;
   setCategory(c.dataset.cat);
 }));
-loadMoreBtn.addEventListener('click', () => { state.visible += 8; renderGrid(); });
+if (loadMoreBtn) {
+  loadMoreBtn.addEventListener('click', () => { state.visible += 8; renderGrid(); });
+}
 
 document.querySelectorAll('#new-arrivals .cat-label').forEach(label => {
   label.addEventListener('click', (e) => {
@@ -104,18 +115,19 @@ document.querySelectorAll('#new-arrivals .cat-label').forEach(label => {
   });
 });
 
-grid.addEventListener('click', (e) => {
-  const addBtn = e.target.closest('[data-add]');
-  const wishBtn = e.target.closest('[data-wish]');
-  if (addBtn) {
-    addToCart(Number(addBtn.dataset.add));
-    renderGrid();
-  }
-  if (wishBtn) {
-    toggleWish(Number(wishBtn.dataset.wish));
-  }
-});
-
+if (grid) {
+  grid.addEventListener('click', (e) => {
+    const addBtn = e.target.closest('[data-add]');
+    const wishBtn = e.target.closest('[data-wish]');
+    if (addBtn) {
+      addToCart(Number(addBtn.dataset.add));
+      renderGrid();
+    }
+    if (wishBtn) {
+      toggleWish(Number(wishBtn.dataset.wish));
+    }
+  });
+}
 const cartDrawer = document.getElementById('cartDrawer');
 const wishDrawer = document.getElementById('wishDrawer');
 const overlay = document.getElementById('overlay');
@@ -281,12 +293,14 @@ function showToast(msg) {
   toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
 }
 
-document.getElementById('newsletterForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-  showToast('You\'re on the list — welcome!');
-  e.target.reset();
-});
-
+const newsletterForm = document.getElementById('newsletterForm');
+if (newsletterForm) {
+  newsletterForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    showToast('You\'re on the list — welcome!');
+    e.target.reset();
+  });
+}
 const brandTrack = document.getElementById('brandTrack');
 const brandPrev = document.getElementById('brandPrev');
 const brandNext = document.getElementById('brandNext');
@@ -309,6 +323,11 @@ if (brandTrack) {
   brandTrack.addEventListener('scroll', updateBrandNav, { passive: true });
   window.addEventListener('resize', updateBrandNav);
   updateBrandNav();
+}
+
+if (initialCat) {
+  chips.forEach(c => c.classList.toggle('active', c.dataset.cat === state.cat));
+  catCards.forEach(c => c.classList.toggle('active', c.dataset.cat === state.cat));
 }
 
 renderGrid();

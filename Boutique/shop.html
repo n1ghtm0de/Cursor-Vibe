@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shop — TheLittleBoutique</title>
+<meta name="description" content="Shop dresses, tops, bottoms, outerwear, and accessories at TheLittleBoutique." />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="shop-page">
+
+  <div class="announce">Free shipping on orders over $120 &nbsp;·&nbsp; Easy 60-day returns &nbsp;·&nbsp; New arrivals every Thursday</div>
+
+  <nav>
+    <div class="nav-top-inner">
+      <button class="nav-toggle" aria-label="Menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <a href="index.html" class="brand">TheLittle<span>Boutique</span></a>
+      <div class="nav-right">
+        <button class="icon-btn" aria-label="Search">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16.5 16.5L21 21"/></svg>
+        </button>
+        <button class="icon-btn" id="wishToggle" aria-label="Open wishlist">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7 3.6C19 15.6 12 20 12 20z"/></svg>
+          <span class="icon-count" id="wishCount">0</span>
+        </button>
+        <button class="icon-btn" id="cartToggle" aria-label="Open cart">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg>
+          <span class="icon-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <div class="nav-links">
+        <a href="index.html#new-arrivals">New In</a>
+        <a href="shop.html" aria-current="page">Shop</a>
+        <a href="index.html#shop-by-brand">Brands</a>
+        <a href="index.html#top">Contact</a>
+        <a href="#">Delivery</a>
+        <a href="#">Gift Vouchers</a>
+        <a href="index.html#featured-looks">Trending This Week</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="section shop-page-section" id="shop">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Shop</span>
+        <h2>The Edit</h2>
+        <p>Curated for real bodies, real lives, and real closets — not just the runway.</p>
+      </div>
+
+      <div class="filters" id="filterChips">
+        <button class="chip active" data-cat="all">All</button>
+        <button class="chip" data-cat="Dresses">Dresses</button>
+        <button class="chip" data-cat="Tops">Tops</button>
+        <button class="chip" data-cat="Bottoms">Bottoms</button>
+        <button class="chip" data-cat="Outerwear">Outerwear</button>
+        <button class="chip" data-cat="Accessories">Accessories</button>
+        <button class="chip" data-cat="Sale">Sales</button>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+
+      <div class="load-more">
+        <button class="btn btn-ghost" id="loadMoreBtn">Load More Styles</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="cart-drawer" id="wishDrawer">
+    <div class="cart-head">
+      <h3>Wishlist</h3>
+      <button class="cart-close" id="wishClose" aria-label="Close wishlist">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="cart-items" id="wishItems"></div>
+  </aside>
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="cart-head">
+      <h3>Your Bag</h3>
+      <button class="cart-close" id="cartClose" aria-label="Close cart">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-foot">
+      <div class="cart-subtotal"><span>Subtotal</span><span id="cartSubtotal">$0</span></div>
+      <button class="btn btn-primary">Checkout →</button>
+      <div class="cart-note">Shipping & taxes calculated at checkout</div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+<script src="js/app.js"></script>
+</body>
+</html>
