@@ -93,8 +93,170 @@
     font-size: 0.86rem;
     color: var(--ink-soft);
   }
-  .nav-links a { transition: color 0.2s; position: relative; white-space: nowrap; }
-  .nav-links a:hover { color: var(--terracotta-dark); }
+  .nav-links a,
+  .nav-dropdown-toggle {
+    transition: color 0.2s;
+    position: relative;
+    white-space: nowrap;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  .nav-links a:hover,
+  .nav-dropdown-toggle:hover,
+  .nav-dropdown.is-open .nav-dropdown-toggle {
+    color: var(--terracotta-dark);
+  }
+  .nav-dropdown {
+    position: static;
+    display: flex;
+    align-items: center;
+  }
+  .nav-dropdown-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0;
+  }
+  .nav-chevron {
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+  }
+  .nav-dropdown.is-open .nav-chevron,
+  .nav-dropdown:hover .nav-chevron {
+    transform: rotate(180deg);
+  }
+  .nav-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 0.65rem);
+    left: 50%;
+    transform: translateX(-50%) translateY(6px);
+    min-width: 46rem;
+    padding: 0;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+    z-index: 250;
+  }
+  .nav-dropdown-menu::before {
+    content: "";
+    position: absolute;
+    top: -0.65rem;
+    left: 0;
+    right: 0;
+    height: 0.65rem;
+  }
+  .nav-dropdown.is-open .nav-dropdown-menu,
+  .nav-dropdown:hover .nav-dropdown-menu,
+  .nav-dropdown:focus-within .nav-dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+  .nav-dropdown-panel {
+    display: flex;
+    align-items: stretch;
+    gap: 0.85rem;
+    padding: 0.85rem;
+  }
+  .nav-dropdown-links {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 0 0 9.5rem;
+    padding: 0.15rem 0;
+  }
+  .nav-dropdown-links a {
+    display: block;
+    padding: 0.45rem 0.7rem;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .nav-dropdown-links a:hover,
+  .nav-dropdown-links a:focus-visible {
+    color: var(--terracotta-dark);
+    background: var(--cream2);
+  }
+  .nav-dropdown-links a.is-active {
+    color: var(--terracotta-dark);
+    font-weight: 700;
+  }
+  .nav-dropdown-cards {
+    display: flex;
+    flex: 1;
+    gap: 0.65rem;
+    min-width: 0;
+    min-height: 0;
+  }
+  .nav-drop-card {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+    min-height: 0;
+  }
+  .nav-drop-card img {
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 0;
+    object-fit: cover;
+    background: var(--cream2);
+  }
+  .nav-drop-card span {
+    flex: 0 0 auto;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .nav-drop-card:hover span,
+  .nav-drop-card:focus-visible span {
+    color: var(--terracotta-dark);
+  }
+  .nav-drop-card:hover img {
+    opacity: 0.92;
+  }
+  .nav-dropdown-featured {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 9.5rem;
+    padding: 0.15rem 0.35rem 0.15rem 0.55rem;
+    border-left: 1px solid var(--border);
+  }
+  .nav-dropdown-heading {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin: 0 0 0.45rem;
+    padding: 0 0.35rem;
+  }
+  .nav-dropdown-featured a {
+    display: block;
+    padding: 0.32rem 0.35rem;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .nav-dropdown-featured a:hover,
+  .nav-dropdown-featured a:focus-visible {
+    color: var(--terracotta-dark);
+  }
+  .nav-dropdown-shop-all {
+    margin-top: 0.55rem;
+    color: #c62828 !important;
+    font-weight: 700;
+  }
+  .nav-dropdown-shop-all:hover,
+  .nav-dropdown-shop-all:focus-visible {
+    color: #9b1c1c !important;
+  }
   .nav-right { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 0.85rem; }
   .icon-btn {
     position: relative;
@@ -257,7 +419,7 @@
   .shop-page-section {
     padding-top: 3rem;
   }
-  .shop-page .nav-links a[aria-current="page"] {
+  .shop-page .nav-dropdown-toggle[aria-current="page"] {
     color: var(--terracotta-dark);
     font-weight: 700;
   }

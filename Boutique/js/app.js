@@ -330,6 +330,51 @@ if (initialCat) {
   catCards.forEach(c => c.classList.toggle('active', c.dataset.cat === state.cat));
 }
 
+document.querySelectorAll('.nav-dropdown').forEach(dropdown => {
+  const toggle = dropdown.querySelector('.nav-dropdown-toggle');
+  const menu = dropdown.querySelector('.nav-dropdown-menu');
+  if (!toggle || !menu) return;
+
+  toggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const willOpen = !dropdown.classList.contains('is-open');
+    document.querySelectorAll('.nav-dropdown.is-open').forEach(d => {
+      d.classList.remove('is-open');
+      const t = d.querySelector('.nav-dropdown-toggle');
+      if (t) t.setAttribute('aria-expanded', 'false');
+    });
+    dropdown.classList.toggle('is-open', willOpen);
+    toggle.setAttribute('aria-expanded', String(willOpen));
+  });
+
+  menu.querySelectorAll('.nav-dropdown-links a').forEach(link => {
+    const url = new URL(link.href, window.location.href);
+    const cat = url.searchParams.get('cat') || 'all';
+    const onShop = window.location.pathname.endsWith('shop.html');
+    if (onShop && cat === state.cat) link.classList.add('is-active');
+  });
+});
+
+document.addEventListener('click', () => {
+  document.querySelectorAll('.nav-dropdown.is-open').forEach(d => {
+    d.classList.remove('is-open');
+    const t = d.querySelector('.nav-dropdown-toggle');
+    if (t) t.setAttribute('aria-expanded', 'false');
+  });
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  document.querySelectorAll('.nav-dropdown.is-open').forEach(d => {
+    d.classList.remove('is-open');
+    const t = d.querySelector('.nav-dropdown-toggle');
+    if (t) {
+      t.setAttribute('aria-expanded', 'false');
+      t.focus();
+    }
+  });
+});
+
 renderGrid();
 renderCart();
 renderWishlist();

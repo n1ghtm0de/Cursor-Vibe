@@ -34,7 +34,49 @@
     <div class="nav-bottom">
       <div class="nav-links">
         <a href="index.html#new-arrivals">New In</a>
-        <a href="shop.html" aria-current="page">Shop</a>
+        <div class="nav-dropdown">
+          <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true" aria-controls="shopMenu" aria-current="page">
+            Shop
+            <svg class="nav-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>
+          </button>
+          <div class="nav-dropdown-menu" id="shopMenu">
+            <div class="nav-dropdown-panel">
+              <div class="nav-dropdown-links" role="menu">
+                <a href="shop.html" role="menuitem">All</a>
+                <a href="shop.html?cat=Dresses" role="menuitem">Dresses</a>
+                <a href="shop.html?cat=Tops" role="menuitem">Tops</a>
+                <a href="shop.html?cat=Bottoms" role="menuitem">Bottoms</a>
+                <a href="shop.html?cat=Outerwear" role="menuitem">Outerwear</a>
+                <a href="shop.html?cat=Accessories" role="menuitem">Accessories</a>
+                <a href="shop.html?cat=Sale" role="menuitem">Sales</a>
+              </div>
+              <div class="nav-dropdown-cards">
+                <a class="nav-drop-card" href="index.html#new-arrivals">
+                  <img src="assets/arrivals-all.jpg" alt="" />
+                  <span>New In</span>
+                </a>
+                <a class="nav-drop-card" href="shop.html?cat=Dresses">
+                  <img src="assets/arrivals-dresses.jpg" alt="" />
+                  <span>Dresses</span>
+                </a>
+                <a class="nav-drop-card" href="shop.html?cat=Sale">
+                  <img src="assets/arrivals-sales.jpg" alt="" />
+                  <span>Sales</span>
+                </a>
+              </div>
+              <div class="nav-dropdown-featured">
+                <p class="nav-dropdown-heading">Featured</p>
+                <a href="shop.html">Holiday Shop</a>
+                <a href="shop.html">Wedding Guest</a>
+                <a href="shop.html">Occasion Wear</a>
+                <a href="shop.html">Workwear</a>
+                <a href="shop.html">Denim Edit</a>
+                <a href="shop.html">Basics</a>
+                <a class="nav-dropdown-shop-all" href="shop.html">Shop All Clothing</a>
+              </div>
+            </div>
+          </div>
+        </div>
         <a href="index.html#shop-by-brand">Brands</a>
         <a href="index.html#top">Contact</a>
         <a href="#">Delivery</a>
