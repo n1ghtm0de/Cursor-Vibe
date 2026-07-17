@@ -87,18 +87,55 @@
   </nav>
 
   <header class="hero" id="top">
-    <div class="hero-banner">
-      <img
-        class="hero-image"
-        src="assets/hero-beige.jpg"
-        alt="Model wearing beige trench coat, cream knit, and taupe trousers"
-        width="1920"
-        height="1080"
-      />
-      <div class="hero-copy">
-        <p class="hero-kicker">New Season</p>
-        <h1 class="hero-title">NEW YOU</h1>
-        <a href="shop.html" class="btn btn-shop">Shop Now</a>
+    <div class="hero-carousel">
+      <div class="hero-track" id="heroTrack">
+        <article class="hero-slide">
+          <img
+            class="hero-image"
+            src="assets/hero-beige.jpg"
+            alt="Model wearing beige trench coat, cream knit, and taupe trousers"
+            width="1920"
+            height="1080"
+          />
+          <div class="hero-copy">
+            <p class="hero-kicker">New Season</p>
+            <h1 class="hero-title">NEW YOU</h1>
+            <a href="shop.html" class="btn btn-shop">Shop Now</a>
+          </div>
+        </article>
+        <article class="hero-slide">
+          <img
+            class="hero-image"
+            src="assets/wide-1.jpg"
+            alt="Featured beige look"
+            width="1920"
+            height="1080"
+          />
+          <div class="hero-copy">
+            <p class="hero-kicker">Trending Now</p>
+            <h1 class="hero-title">THE EDIT</h1>
+            <a href="shop.html" class="btn btn-shop">Shop Now</a>
+          </div>
+        </article>
+        <article class="hero-slide">
+          <img
+            class="hero-image"
+            src="assets/wide-2.jpg"
+            alt="Summer wardrobe look"
+            width="1920"
+            height="1080"
+          />
+          <div class="hero-copy">
+            <p class="hero-kicker">Summer Edit</p>
+            <h1 class="hero-title">LIGHT DAYS</h1>
+            <a href="shop.html" class="btn btn-shop">Shop Now</a>
+          </div>
+        </article>
+      </div>
+      <div class="hero-dots" role="tablist" aria-label="Hero slides">
+        <button type="button" class="hero-dot is-active" aria-label="Show slide 1" aria-selected="true" data-hero-index="0"></button>
+        <button type="button" class="hero-dot" aria-label="Show slide 2" aria-selected="false" data-hero-index="1"></button>
+        <button type="button" class="hero-dot" aria-label="Show slide 3" aria-selected="false" data-hero-index="2"></button>
       </div>
     </div>
   </header>

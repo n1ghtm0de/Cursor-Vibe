@@ -87,18 +87,55 @@
   </nav>
 
   <header class="hero" id="top">
-    <div class="hero-banner">
-      <img
-        class="hero-image"
-        src="assets/hero-beige.jpg"
-        alt="Model wearing beige trench coat, cream knit, and taupe trousers"
-        width="1920"
-        height="1080"
-      />
-      <div class="hero-copy">
-        <p class="hero-kicker">New Season</p>
-        <h1 class="hero-title">NEW YOU</h1>
-        <a href="#shop" class="btn btn-shop">Shop Now</a>
+    <div class="hero-carousel">
+      <div class="hero-track" id="heroTrack">
+        <article class="hero-slide">
+          <img
+            class="hero-image"
+            src="assets/hero-beige.jpg"
+            alt="Model wearing beige trench coat, cream knit, and taupe trousers"
+            width="1920"
+            height="1080"
+          />
+          <div class="hero-copy">
+            <p class="hero-kicker">New Season</p>
+            <h1 class="hero-title">NEW YOU</h1>
+            <a href="#shop" class="btn btn-shop">Shop Now</a>
+          </div>
+        </article>
+        <article class="hero-slide">
+          <img
+            class="hero-image"
+            src="assets/wide-1.jpg"
+            alt="Featured beige look"
+            width="1920"
+            height="1080"
+          />
+          <div class="hero-copy">
+            <p class="hero-kicker">Trending Now</p>
+            <h1 class="hero-title">THE EDIT</h1>
+            <a href="#shop" class="btn btn-shop">Shop Now</a>
+          </div>
+        </article>
+        <article class="hero-slide">
+          <img
+            class="hero-image"
+            src="assets/wide-2.jpg"
+            alt="Summer wardrobe look"
+            width="1920"
+            height="1080"
+          />
+          <div class="hero-copy">
+            <p class="hero-kicker">Summer Edit</p>
+            <h1 class="hero-title">LIGHT DAYS</h1>
+            <a href="#shop" class="btn btn-shop">Shop Now</a>
+          </div>
+        </article>
+      </div>
+      <div class="hero-dots" role="tablist" aria-label="Hero slides">
+        <button type="button" class="hero-dot is-active" aria-label="Show slide 1" aria-selected="true" data-hero-index="0"></button>
+        <button type="button" class="hero-dot" aria-label="Show slide 2" aria-selected="false" data-hero-index="1"></button>
+        <button type="button" class="hero-dot" aria-label="Show slide 3" aria-selected="false" data-hero-index="2"></button>
       </div>
     </div>
   </header>
@@ -139,16 +176,7 @@
 
   <section class="section shop-page-section" id="shop">
     <div class="wrap">
-      <div class="filters" id="filterChips">
-        <button class="chip active" data-cat="all">All</button>
-        <button class="chip" data-cat="Dresses">Dresses</button>
-        <button class="chip" data-cat="Tops">Tops</button>
-        <button class="chip" data-cat="Bottoms">Bottoms</button>
-        <button class="chip" data-cat="Outerwear">Outerwear</button>
-        <button class="chip" data-cat="Accessories">Accessories</button>
-        <button class="chip" data-cat="Sale">Sales</button>
-      </div>
-
+      <h2 class="shop-category-title" id="categoryTitle">All</h2>
       <div class="product-grid" id="productGrid"></div>
 
       <div class="load-more">
@@ -158,6 +186,48 @@
   </section>
 
   <div class="overlay" id="overlay"></div>
+
+  <div class="product-detail" id="productDetail" aria-hidden="true">
+    <div class="product-detail-panel" role="dialog" aria-modal="true" aria-labelledby="pdName">
+      <button type="button" class="product-detail-close" id="pdClose" aria-label="Close product">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="product-detail-media" id="pdMedia"></div>
+      <div class="product-detail-info">
+        <p class="product-detail-cat" id="pdCat"></p>
+        <h2 class="product-detail-name" id="pdName"></h2>
+        <p class="product-detail-price" id="pdPrice"></p>
+        <p class="product-detail-desc" id="pdDesc"></p>
+
+        <div class="product-detail-block">
+          <span class="product-detail-label">Colour</span>
+          <div class="product-detail-colors" id="pdColors"></div>
+        </div>
+
+        <div class="product-detail-block">
+          <span class="product-detail-label">Size</span>
+          <div class="product-detail-sizes" id="pdSizes"></div>
+        </div>
+
+        <div class="product-detail-block">
+          <span class="product-detail-label">Quantity</span>
+          <div class="product-detail-qty">
+            <button type="button" class="pd-qty-btn" id="pdQtyMinus" aria-label="Decrease quantity">−</button>
+            <span id="pdQty">1</span>
+            <button type="button" class="pd-qty-btn" id="pdQtyPlus" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+
+        <ul class="product-detail-points" id="pdPoints"></ul>
+
+        <div class="product-detail-actions">
+          <button type="button" class="btn btn-primary" id="pdAdd">Add to Bag</button>
+          <button type="button" class="btn btn-ghost" id="pdWish">Add to Wishlist</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <aside class="cart-drawer" id="wishDrawer">
     <div class="cart-head">
       <h3>Wishlist</h3>

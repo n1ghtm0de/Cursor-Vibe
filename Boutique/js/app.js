@@ -22,12 +22,43 @@ const ICONS = {
   bag: `<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg>`,
 };
 
-const state = { cat: "all", visible: 8, cart: {}, wishlist: new Set() };
+const state = {
+  cat: "all",
+  visible: 8,
+  cart: {},
+  wishlist: new Set(),
+  detail: { id: null, color: null, size: null, qty: 1 },
+};
+
+const DEFAULT_SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
+const ACCESSORY_SIZES = ["One Size"];
+
+function enrichProduct(p) {
+  const isAccessory = p.cat === "Accessories";
+  const colors = [p.bg, "#c8b8a4", "#5c5348", "#f2ebe1"].slice(0, isAccessory ? 3 : 4);
+  return {
+    ...p,
+    sizes: isAccessory ? ACCESSORY_SIZES : DEFAULT_SIZES,
+    colors,
+    desc: `${p.name} is cut for everyday ease — soft to the touch, easy to style, and made to move with you from morning to evening.`,
+    points: [
+      "True-to-fit sizing",
+      isAccessory ? "Finished with thoughtful hardware" : "Breathable, comfortable fabric",
+      "Designed for real wardrobes",
+    ],
+  };
+}
+
+function getProduct(id) {
+  const p = PRODUCTS.find(item => item.id === id);
+  return p ? enrichProduct(p) : null;
+}
 
 const grid = document.getElementById('productGrid');
 const chips = document.querySelectorAll('.chip');
 const catCards = document.querySelectorAll('.cat-card');
 const loadMoreBtn = document.getElementById('loadMoreBtn');
+const categoryTitle = document.getElementById('categoryTitle');
 
 const params = new URLSearchParams(window.location.search);
 const initialCat = params.get('cat');
@@ -37,6 +68,17 @@ if (initialCat) {
 }
 function currency(n) { return '$' + n.toFixed(0); }
 function initial(name) { return name.trim().charAt(0).toUpperCase(); }
+
+function categoryLabel(cat) {
+  if (cat === 'all') return 'All';
+  if (cat === 'Sale') return 'Sales';
+  return cat;
+}
+
+function updateCategoryTitle() {
+  if (!categoryTitle) return;
+  categoryTitle.textContent = categoryLabel(state.cat);
+}
 
 function setCount(el, n) {
   el.textContent = String(n);
@@ -67,7 +109,12 @@ function renderGrid() {
         <span class="product-meta">Sizes XS–3X · True to fit</span>
         <div class="product-bottom">
           <span class="price">${p.was ? `<span class="was">${currency(p.was)}</span>` : ''}${currency(p.price)}</span>
-          <button class="add-btn" data-add="${p.id}">${state.cart[p.id] ? 'Added ✓' : 'Add to Bag'}</button>
+          <div class="product-actions">
+            <button class="add-btn" data-add="${p.id}">${state.cart[p.id] ? 'Added ✓' : 'Add to Bag'}</button>
+            <button class="wish-btn ${state.wishlist.has(p.id) ? 'active' : ''}" data-wish="${p.id}">
+              ${state.wishlist.has(p.id) ? 'In Wishlist' : 'Add to Wishlist'}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -82,6 +129,7 @@ function setCategory(cat) {
   state.visible = 8;
   chips.forEach(c => c.classList.toggle('active', c.dataset.cat === cat));
   catCards.forEach(c => c.classList.toggle('active', c.dataset.cat === cat));
+  updateCategoryTitle();
   renderGrid();
 }
 
@@ -119,13 +167,19 @@ if (grid) {
   grid.addEventListener('click', (e) => {
     const addBtn = e.target.closest('[data-add]');
     const wishBtn = e.target.closest('[data-wish]');
+    const card = e.target.closest('.product-card');
     if (addBtn) {
+      e.stopPropagation();
       addToCart(Number(addBtn.dataset.add));
       renderGrid();
+      return;
     }
     if (wishBtn) {
+      e.stopPropagation();
       toggleWish(Number(wishBtn.dataset.wish));
+      return;
     }
+    if (card) openProductDetail(Number(card.dataset.id));
   });
 }
 const cartDrawer = document.getElementById('cartDrawer');
@@ -150,10 +204,10 @@ function toggleWish(id) {
   renderGrid();
 }
 
-function addToCart(id) {
-  state.cart[id] = (state.cart[id] || 0) + 1;
+function addToCart(id, qty = 1, message = 'Added to your bag') {
+  state.cart[id] = (state.cart[id] || 0) + qty;
   renderCart();
-  showToast('Added to your bag');
+  showToast(message);
   openCart();
 }
 
@@ -264,26 +318,157 @@ wishItemsEl.addEventListener('click', (e) => {
 function closeDrawers() {
   cartDrawer.classList.remove('open');
   wishDrawer.classList.remove('open');
-  overlay.classList.remove('open');
+  if (!productDetail?.classList.contains('open')) {
+    overlay.classList.remove('open');
+  }
 }
 
 function openCart() {
+  closeProductDetail(false);
   wishDrawer.classList.remove('open');
   cartDrawer.classList.add('open');
   overlay.classList.add('open');
 }
 
 function openWish() {
+  closeProductDetail(false);
   cartDrawer.classList.remove('open');
   wishDrawer.classList.add('open');
   overlay.classList.add('open');
+}
+
+const productDetail = document.getElementById('productDetail');
+const pdMedia = document.getElementById('pdMedia');
+const pdCat = document.getElementById('pdCat');
+const pdName = document.getElementById('pdName');
+const pdPrice = document.getElementById('pdPrice');
+const pdDesc = document.getElementById('pdDesc');
+const pdColors = document.getElementById('pdColors');
+const pdSizes = document.getElementById('pdSizes');
+const pdQty = document.getElementById('pdQty');
+const pdPoints = document.getElementById('pdPoints');
+const pdAdd = document.getElementById('pdAdd');
+const pdWish = document.getElementById('pdWish');
+const pdClose = document.getElementById('pdClose');
+
+function renderProductDetail() {
+  if (!productDetail || state.detail.id == null) return;
+  const p = getProduct(state.detail.id);
+  if (!p) return;
+
+  pdMedia.style.background = state.detail.color || p.bg;
+  pdMedia.innerHTML = `
+    ${p.tag ? `<span class="product-tag">${p.tag}</span>` : ''}
+    <span>${initial(p.name)}</span>
+  `;
+  pdCat.textContent = p.cat;
+  pdName.textContent = p.name;
+  pdPrice.innerHTML = `${p.was ? `<span class="was">${currency(p.was)}</span>` : ''}${currency(p.price)}`;
+  pdDesc.textContent = p.desc;
+  pdQty.textContent = String(state.detail.qty);
+
+  pdColors.innerHTML = p.colors.map(color => `
+    <button type="button" class="pd-color ${state.detail.color === color ? 'is-active' : ''}"
+      style="background:${color}" data-pd-color="${color}" aria-label="Select colour ${color}"
+      aria-pressed="${state.detail.color === color}"></button>
+  `).join('');
+
+  pdSizes.innerHTML = p.sizes.map(size => `
+    <button type="button" class="pd-size ${state.detail.size === size ? 'is-active' : ''}"
+      data-pd-size="${size}" aria-pressed="${state.detail.size === size}">${size}</button>
+  `).join('');
+
+  pdPoints.innerHTML = p.points.map(point => `<li>${point}</li>`).join('');
+  pdWish.textContent = state.wishlist.has(p.id) ? 'Remove from Wishlist' : 'Add to Wishlist';
+}
+
+function openProductDetail(id) {
+  if (!productDetail) return;
+  const p = getProduct(id);
+  if (!p) return;
+
+  state.detail = {
+    id: p.id,
+    color: p.colors[0],
+    size: p.sizes[Math.min(2, p.sizes.length - 1)],
+    qty: 1,
+  };
+
+  cartDrawer.classList.remove('open');
+  wishDrawer.classList.remove('open');
+  overlay.classList.remove('open');
+  productDetail.classList.add('open');
+  productDetail.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  renderProductDetail();
+}
+
+function closeProductDetail(clearOverlay = true) {
+  if (!productDetail) return;
+  productDetail.classList.remove('open');
+  productDetail.setAttribute('aria-hidden', 'true');
+  state.detail.id = null;
+  if (clearOverlay && !cartDrawer.classList.contains('open') && !wishDrawer.classList.contains('open')) {
+    overlay.classList.remove('open');
+  }
+  document.body.style.overflow = '';
+}
+
+if (productDetail) {
+  pdClose.addEventListener('click', () => closeProductDetail());
+  productDetail.addEventListener('click', (e) => {
+    if (e.target === productDetail) closeProductDetail();
+  });
+  pdColors.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-pd-color]');
+    if (!btn) return;
+    state.detail.color = btn.dataset.pdColor;
+    renderProductDetail();
+  });
+  pdSizes.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-pd-size]');
+    if (!btn) return;
+    state.detail.size = btn.dataset.pdSize;
+    renderProductDetail();
+  });
+  document.getElementById('pdQtyMinus').addEventListener('click', () => {
+    state.detail.qty = Math.max(1, state.detail.qty - 1);
+    renderProductDetail();
+  });
+  document.getElementById('pdQtyPlus').addEventListener('click', () => {
+    state.detail.qty = Math.min(9, state.detail.qty + 1);
+    renderProductDetail();
+  });
+  pdAdd.addEventListener('click', () => {
+    if (state.detail.id == null) return;
+    addToCart(
+      state.detail.id,
+      state.detail.qty,
+      `Added ${state.detail.size} · ${state.detail.qty} to bag`
+    );
+    closeProductDetail(false);
+    renderGrid();
+  });
+  pdWish.addEventListener('click', () => {
+    if (state.detail.id == null) return;
+    toggleWish(state.detail.id);
+    renderProductDetail();
+  });
 }
 
 document.getElementById('cartToggle').addEventListener('click', openCart);
 document.getElementById('cartClose').addEventListener('click', closeDrawers);
 document.getElementById('wishToggle').addEventListener('click', openWish);
 document.getElementById('wishClose').addEventListener('click', closeDrawers);
-overlay.addEventListener('click', closeDrawers);
+overlay.addEventListener('click', () => {
+  closeProductDetail();
+  closeDrawers();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (productDetail?.classList.contains('open')) closeProductDetail();
+});
 
 let toastTimer;
 function showToast(msg) {
@@ -335,8 +520,42 @@ document.querySelectorAll('.nav-dropdown').forEach(dropdown => {
   const menu = dropdown.querySelector('.nav-dropdown-menu');
   if (!toggle || !menu) return;
 
+  let closeTimer = null;
+  const CLOSE_DELAY = 500;
+
+  function openDropdown() {
+    clearTimeout(closeTimer);
+    closeTimer = null;
+    document.querySelectorAll('.nav-dropdown.is-open').forEach(d => {
+      if (d === dropdown) return;
+      d.classList.remove('is-open');
+      const t = d.querySelector('.nav-dropdown-toggle');
+      if (t) t.setAttribute('aria-expanded', 'false');
+    });
+    dropdown.classList.add('is-open');
+    toggle.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeDropdown() {
+    clearTimeout(closeTimer);
+    closeTimer = null;
+    dropdown.classList.remove('is-open');
+    toggle.setAttribute('aria-expanded', 'false');
+  }
+
+  function scheduleClose() {
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(closeDropdown, CLOSE_DELAY);
+  }
+
+  toggle.addEventListener('mouseenter', openDropdown);
+  toggle.addEventListener('mouseleave', scheduleClose);
+  menu.addEventListener('mouseenter', openDropdown);
+  menu.addEventListener('mouseleave', scheduleClose);
+
   toggle.addEventListener('click', (e) => {
     e.stopPropagation();
+    clearTimeout(closeTimer);
     const willOpen = !dropdown.classList.contains('is-open');
     document.querySelectorAll('.nav-dropdown.is-open').forEach(d => {
       d.classList.remove('is-open');
@@ -346,6 +565,8 @@ document.querySelectorAll('.nav-dropdown').forEach(dropdown => {
     dropdown.classList.toggle('is-open', willOpen);
     toggle.setAttribute('aria-expanded', String(willOpen));
   });
+
+  menu.addEventListener('click', (e) => e.stopPropagation());
 
   menu.querySelectorAll('.nav-dropdown-links a').forEach(link => {
     const url = new URL(link.href, window.location.href);
@@ -375,6 +596,74 @@ document.addEventListener('keydown', (e) => {
   });
 });
 
+const heroTrack = document.getElementById('heroTrack');
+const heroDots = document.querySelectorAll('.hero-dot');
+const heroCarousel = document.querySelector('.hero-carousel');
+let heroIndex = 0;
+let heroTimer = null;
+const HERO_INTERVAL = 5000;
+
+function setHeroDot(index) {
+  heroDots.forEach((dot, i) => {
+    const active = i === index;
+    dot.classList.toggle('is-active', active);
+    dot.setAttribute('aria-selected', String(active));
+  });
+}
+
+function goToHeroSlide(index) {
+  if (!heroTrack) return;
+  heroIndex = ((index % heroDots.length) + heroDots.length) % heroDots.length;
+  const width = heroTrack.clientWidth;
+  heroTrack.scrollTo({ left: width * heroIndex, behavior: 'smooth' });
+  setHeroDot(heroIndex);
+}
+
+function stopHeroAutoplay() {
+  if (heroTimer) {
+    clearInterval(heroTimer);
+    heroTimer = null;
+  }
+}
+
+function startHeroAutoplay() {
+  stopHeroAutoplay();
+  if (!heroTrack || heroDots.length < 2) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  heroTimer = setInterval(() => {
+    goToHeroSlide(heroIndex + 1);
+  }, HERO_INTERVAL);
+}
+
+if (heroTrack && heroDots.length) {
+  heroDots.forEach(dot => {
+    dot.addEventListener('click', () => {
+      const index = Number(dot.dataset.heroIndex);
+      goToHeroSlide(index);
+      startHeroAutoplay();
+    });
+  });
+
+  heroTrack.addEventListener('scroll', () => {
+    const index = Math.round(heroTrack.scrollLeft / Math.max(heroTrack.clientWidth, 1));
+    heroIndex = Math.min(Math.max(index, 0), heroDots.length - 1);
+    setHeroDot(heroIndex);
+  }, { passive: true });
+
+  if (heroCarousel) {
+    heroCarousel.addEventListener('mouseenter', stopHeroAutoplay);
+    heroCarousel.addEventListener('mouseleave', startHeroAutoplay);
+    heroCarousel.addEventListener('focusin', stopHeroAutoplay);
+    heroCarousel.addEventListener('focusout', startHeroAutoplay);
+  }
+
+  heroTrack.addEventListener('pointerdown', stopHeroAutoplay, { passive: true });
+  heroTrack.addEventListener('pointerup', startHeroAutoplay, { passive: true });
+
+  startHeroAutoplay();
+}
+
+updateCategoryTitle();
 renderGrid();
 renderCart();
 renderWishlist();
